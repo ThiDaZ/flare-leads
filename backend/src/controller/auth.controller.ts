@@ -18,7 +18,7 @@ export const login = async (req: Request, res: Response) => {
 			maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
 		})
 
-		res.status(200).json({ message: "Login successful", token });
+		res.status(200).json({ message: "Login successful" });
 	} catch (error) {
 		if (error instanceof Error) {
 			res.status(401).json({ error: error.message });
