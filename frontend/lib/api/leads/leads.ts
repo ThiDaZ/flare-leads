@@ -13,7 +13,7 @@ export const createLead = async (newLead: Lead) => {
 
 	if (!response.ok) {
 		const errorResponse = await response.json();
-		const errorMessage = errorResponse.error ?? "Failed to create lead";
+		const errorMessage = errorResponse.error ?? errorResponse.message ?? "Failed to create lead";
 		throw new Error(errorMessage);
 	}
 	return response.json();
@@ -133,7 +133,7 @@ export const updateLead = async (leadId: string, updatedData: Partial<Lead>) => 
 
 	if (!response.ok) {
 		const errorResponse = await response.json();
-		const errorMessage = errorResponse.error ?? "Failed to update lead";
+		const errorMessage = errorResponse.error ?? errorResponse.message ?? "Failed to update lead";
 		throw new Error(errorMessage);
 	}
 	return response.json();
