@@ -37,6 +37,7 @@ export interface LeadListItem {
 		id: string;
 		name: string;
 	};
+	notesCount?: number;
 	createdAt: string;
 	updatedAt: string;
 }

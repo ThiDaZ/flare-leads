@@ -38,6 +38,7 @@ export const getLeadsService = async () => {
 				id: usersTable.id,
 				name: usersTable.name,
 			},
+			notesCount: db.$count(notesTable, eq(notesTable.leadId, leadsTable.id)),
 			created_at: leadsTable.created_at,
 			updated_at: leadsTable.updated_at,
 		})
@@ -165,6 +166,7 @@ export const searchLeadsService = async (
 				id: usersTable.id,
 				name: usersTable.name,
 			},
+			notesCount: db.$count(notesTable, eq(notesTable.leadId, leadsTable.id)),
 			created_at: leadsTable.created_at,
 			updated_at: leadsTable.updated_at,
 		})

@@ -149,6 +149,7 @@ export default function KanbanBoard() {
 					status: lead.status,
 					assignedSalesperson: lead.assignedSalesperson?.name || "Unassigned",
 					dealValue: lead.dealValue,
+					notes: lead.notesCount ?? 0,
 				});
 			}
 		});
