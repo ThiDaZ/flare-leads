@@ -283,7 +283,7 @@ export default function KanbanBoard() {
 														<GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
 														<div className="min-w-0">
 															<Link
-																href={`/leads/${lead.id}`}
+																href={`/dashboard/leads/${lead.id}`}
 																className="font-medium text-foreground hover:text-primary truncate block"
 															>
 																{lead.name}
