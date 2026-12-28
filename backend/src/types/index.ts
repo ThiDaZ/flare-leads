@@ -1,13 +1,3 @@
-export interface LeadData {
-	leadName: string;
-	companyName?: string | "";
-	email: string;
-	phoneNumber: string;
-	leadSource: "Website" | "LinkedIn" | "Referral" | "Cold Email";
-	dealValue: number;
-	assignedSalespersonId: number;
-}
-
 export interface LeadStatus {
 	status: "New" | "Contacted" | "Qualified" | "Proposal Sent" | "Won" | "Lost";
 }

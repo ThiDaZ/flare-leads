@@ -1,25 +1,11 @@
 import { db } from "../db/index.ts";
 import { leadsTable, notesTable, usersTable } from "../db/schema.ts";
 import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
-import type { LeadData, LeadSource, LeadStatus } from "../types/index.ts";
+import type { CreateLeadInput, UpdateLeadInput } from "../schema/index.ts";
+import type { LeadSource, LeadStatus } from "../types/index.ts";
 
 // Create new Lead Service
-export const createLeadService = async (leadData: LeadData) => {
-	if (!leadData) {
-		throw new Error("Request body is empty");
-	}
-
-	if (
-		!leadData.leadName ||
-		!leadData.email ||
-		!leadData.phoneNumber ||
-		!leadData.leadSource ||
-		!leadData.dealValue ||
-		!leadData.assignedSalespersonId
-	) {
-		throw new Error("Missing required lead fields");
-	}
-
+export const createLeadService = async (leadData: CreateLeadInput) => {
 	const result = await db
 		.insert(leadsTable)
 		.values({
@@ -28,7 +14,7 @@ export const createLeadService = async (leadData: LeadData) => {
 			email: leadData.email,
 			phoneNumber: leadData.phoneNumber,
 			leadSource: leadData.leadSource,
-			dealValue: Number(leadData.dealValue).toFixed(2),
+			dealValue: leadData.dealValue.toFixed(2),
 			assignedSalespersonId: leadData.assignedSalespersonId,
 		})
 		.returning();
@@ -52,6 +38,7 @@ export const getLeadsService = async () => {
 				id: usersTable.id,
 				name: usersTable.name,
 			},
+			notesCount: db.$count(notesTable, eq(notesTable.leadId, leadsTable.id)),
 			created_at: leadsTable.created_at,
 			updated_at: leadsTable.updated_at,
 		})
@@ -86,16 +73,15 @@ export const getLeadByIdService = async (id: number) => {
 };
 
 // Update lead Service
-export const updateLeadService = async (id: number, leadData: Partial<LeadData>) => {
-	if (!leadData) {
-		throw new Error("Request body is empty");
-	}
+export const updateLeadService = async (id: number, leadData: UpdateLeadInput) => {
+	const { dealValue, ...fields } = leadData;
 
 	const result = await db
 		.update(leadsTable)
 		.set({
-			...leadData,
-			dealValue: String(leadData.dealValue),
+			...fields,
+			// leave the stored value alone when it is not part of the update
+			...(dealValue !== undefined && { dealValue: dealValue.toFixed(2) }),
 			updated_at: new Date(),
 		})
 		.where(eq(leadsTable.id, id))
@@ -180,6 +166,7 @@ export const searchLeadsService = async (
 				id: usersTable.id,
 				name: usersTable.name,
 			},
+			notesCount: db.$count(notesTable, eq(notesTable.leadId, leadsTable.id)),
 			created_at: leadsTable.created_at,
 			updated_at: leadsTable.updated_at,
 		})
