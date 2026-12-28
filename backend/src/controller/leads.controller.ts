@@ -9,26 +9,41 @@ import {
 	updateLeadService,
 } from "../services/leads.service.ts";
 import type { Response } from "express";
-import { SearchSchema } from "../schema/index.ts";
+import { DrizzleQueryError } from "drizzle-orm";
+import { CreateLeadSchema, SearchSchema, UpdateLeadSchema } from "../schema/index.ts";
+
+// Send known errors to the client, but never raw SQL from a failed query
+const sendSaveError = (res: Response, error: unknown, fallback: string) => {
+	if (error instanceof DrizzleQueryError) {
+		// 23503 = foreign key violation, the only one on leads is the salesperson
+		if ((error.cause as { code?: string } | undefined)?.code === "23503") {
+			res.status(400).json({ message: "Assigned salesperson not found" });
+			return;
+		}
+		console.error(fallback, error);
+		res.status(500).json({ message: fallback });
+		return;
+	}
+	if (error instanceof Error) {
+		res.status(400).json({ message: error.message });
+		return;
+	}
+	res.status(500).json({ message: fallback });
+};
 
 // Create new Lead API
 export const createLead = async (req: AuthRequest, res: Response) => {
 	try {
-		const leadData = req.body;
-
-		if (!leadData) {
-			res.status(400).json({ message: "Request body is empty" });
+		const parsed = CreateLeadSchema.safeParse(req.body ?? {});
+		if (!parsed.success) {
+			res.status(400).json({ message: parsed.error.issues[0]?.message ?? "Invalid lead data" });
 			return;
 		}
 
-		const result = await createLeadService(leadData);
+		const result = await createLeadService(parsed.data);
 		res.status(201).json({ message: "Lead created successfully", lead: result });
 	} catch (error) {
-		if (error instanceof Error) {
-			res.status(400).json({ message: error.message });
-		} else {
-			res.status(500).json({ message: "Error creating lead" });
-		}
+		sendSaveError(res, error, "Error creating lead");
 	}
 };
  
@@ -71,15 +86,16 @@ export const updateLead = async (req: AuthRequest, res: Response) => {
 			return;
 		}
 
-		const leadData = req.body;
-		const result = await updateLeadService(id, leadData);
+		const parsed = UpdateLeadSchema.safeParse(req.body ?? {});
+		if (!parsed.success) {
+			res.status(400).json({ message: parsed.error.issues[0]?.message ?? "Invalid lead data" });
+			return;
+		}
+
+		const result = await updateLeadService(id, parsed.data);
 		res.status(200).json({ message: "Lead updated successfully", lead: result[0] });
 	} catch (error) {
-		if (error instanceof Error) {
-			res.status(400).json({ message: error.message });
-		} else {
-			res.status(500).json({ message: "Error updating lead" });
-		}
+		sendSaveError(res, error, "Error updating lead");
 	}
 };
 
